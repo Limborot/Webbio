@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="สำรวจจักรวาลอันกว้างใหญ่ - เว็บไซต์เกี่ยวกับอวกาศพร้อมระบบสุริยะแบบ Interactive">
+    <title>🚀 สำรวจจักรวาล | Space Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Noto+Sans+Thai:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #7c3aed;
+            --primary-light: #a78bfa;
+            --accent: #06b6d4;
+            --accent-glow: #22d3ee;
+            --bg-dark: #0a0a1a;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --gradient-1: linear-gradient(135deg, #7c3aed, #06b6d4);
+            --gradient-2: linear-gradient(135deg, #f472b6, #7c3aed);
+            --gradient-3: linear-gradient(135deg, #06b6d4, #10b981);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', 'Noto Sans Thai', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ===== STARFIELD CANVAS ===== */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            background: rgba(10, 10, 26, 0.7);
+            border-bottom: 1px solid rgba(124, 58, 237, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            padding: 0.6rem 2rem;
+            background: rgba(10, 10, 26, 0.9);
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-logo span {
+            font-size: 1.8rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dim);
+            font-weight: 400;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-1);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.2rem;
+            border-radius: 100px;
+            background: rgba(124, 58, 237, 0.15);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            font-size: 0.85rem;
+            color: var(--primary-light);
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease forwards;
+            opacity: 0;
+        }
+
+        .hero-badge .pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 7vw, 5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease 0.2s forwards;
+            opacity: 0;
+        }
+
+        .hero h1 .gradient-text {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            max-width: 600px;
+            line-height: 1.8;
+            margin-bottom: 2.5rem;
+            animation: fadeInUp 0.8s ease 0.4s forwards;
+            opacity: 0;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            animation: fadeInUp 0.8s ease 0.6s forwards;
+            opacity: 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 0.9rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: white;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(124, 58, 237, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(124, 58, 237, 0.4);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            animation: bounce 2s infinite, fadeInUp 0.8s ease 1s forwards;
+            opacity: 0;
+        }
+
+        .scroll-indicator .mouse {
+            width: 26px;
+            height: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 13px;
+            display: flex;
+            justify-content: center;
+            padding-top: 8px;
+        }
+
+        .scroll-indicator .wheel {
+            width: 4px;
+            height: 8px;
+            background: var(--primary-light);
+            border-radius: 2px;
+            animation: scrollWheel 1.5s infinite;
+        }
+
+        /* ===== SECTIONS ===== */
+        section {
+            position: relative;
+            z-index: 1;
+            padding: 6rem 2rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            max-width: 550px;
+            margin: 0 auto;
+        }
+
+        /* ===== SOLAR SYSTEM ===== */
+        #solar-system {
+            background: radial-gradient(ellipse at center, rgba(124, 58, 237, 0.05) 0%, transparent 70%);
+        }
+
+        .solar-container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            aspect-ratio: 1;
+        }
+
+        .sun-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fde68a, #f59e0b, #d97706);
+            box-shadow: 0 0 60px rgba(251, 191, 36, 0.6), 0 0 120px rgba(251, 191, 36, 0.3);
+            z-index: 10;
+            animation: sunPulse 3s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        .orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 5;
+        }
+
+        .planet:hover {
+            transform: scale(1.5);
+        }
+
+        .planet-label {
+            position: absolute;
+            bottom: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .planet:hover .planet-label {
+            opacity: 1;
+        }
+
+        /* ===== PLANET INFO MODAL ===== */
+        .planet-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .planet-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(30, 27, 75, 0.95), rgba(10, 10, 26, 0.98));
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 24px;
+            padding: 2.5rem;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            animation: scaleIn 0.4s ease;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+        }
+
+        .modal-planet-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-content .planet-type {
+            color: var(--primary-light);
+            font-size: 0.85rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .modal-content p {
+            color: var(--text-dim);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        .planet-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 0.8rem;
+            text-align: center;
+        }
+
+        .stat-item .stat-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-glow);
+        }
+
+        .stat-item .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-top: 0.2rem;
+        }
+
+        /* ===== FACTS CARDS ===== */
+        #facts {
+            background: radial-gradient(ellipse at top right, rgba(6, 182, 212, 0.05) 0%, transparent 60%);
+        }
+
+        .facts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .fact-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fact-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-1);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .fact-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(124, 58, 237, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .fact-card:hover::before {
+            opacity: 1;
+        }
+
+        .fact-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .fact-card:nth-child(1) .fact-icon { background: rgba(124, 58, 237, 0.15); }
+        .fact-card:nth-child(2) .fact-icon { background: rgba(6, 182, 212, 0.15); }
+        .fact-card:nth-child(3) .fact-icon { background: rgba(244, 114, 182, 0.15); }
+        .fact-card:nth-child(4) .fact-icon { background: rgba(16, 185, 129, 0.15); }
+        .fact-card:nth-child(5) .fact-icon { background: rgba(251, 191, 36, 0.15); }
+        .fact-card:nth-child(6) .fact-icon { background: rgba(239, 68, 68, 0.15); }
+
+        .fact-card h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+
+        .fact-card p {
+            color: var(--text-dim);
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        /* ===== GALAXY COUNTER ===== */
+        #counter {
+            text-align: center;
+        }
+
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .counter-item {
+            padding: 2rem;
+            border-radius: 20px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .counter-item:hover {
+            border-color: rgba(124, 58, 237, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .counter-item .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .counter-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .counter-label {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+
+        /* ===== QUIZ SECTION ===== */
+        #quiz {
+            background: radial-gradient(ellipse at bottom left, rgba(124, 58, 237, 0.06) 0%, transparent 60%);
+        }
+
+        .quiz-container {
+            max-width: 650px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-2);
+        }
+
+        .quiz-progress {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 2rem;
+        }
+
+        .quiz-progress .dot {
+            flex: 1;
+            height: 4px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: background 0.3s;
+        }
+
+        .quiz-progress .dot.active {
+            background: var(--gradient-1);
+        }
+
+        .quiz-progress .dot.done {
+            background: #10b981;
+        }
+
+        .quiz-question {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.8rem;
+            line-height: 1.6;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-option {
+            padding: 1rem 1.2rem;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--text);
+            text-align: left;
+        }
+
+        .quiz-option:hover {
+            border-color: rgba(124, 58, 237, 0.4);
+            background: rgba(124, 58, 237, 0.08);
+        }
+
+        .quiz-option.correct {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.15);
+            color: #6ee7b7;
+        }
+
+        .quiz-option.wrong {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+        }
+
+        .quiz-option.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .quiz-result {
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .quiz-result .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(124, 58, 237, 0.1);
+            border: 3px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+
+        .quiz-result .score-value {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .quiz-result .score-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .quiz-next-btn {
+            margin-top: 1rem;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        footer .footer-brand {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.5); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+
+        @keyframes scrollWheel {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(6px); }
+        }
+
+        @keyframes sunPulse {
+            0%, 100% { box-shadow: 0 0 60px rgba(251, 191, 36, 0.6), 0 0 120px rgba(251, 191, 36, 0.3); }
+            50% { box-shadow: 0 0 80px rgba(251, 191, 36, 0.8), 0 0 160px rgba(251, 191, 36, 0.4); }
+        }
+
+        /* ===== SCROLL REVEAL ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .solar-container { max-width: 100%; }
+            .facts-grid { grid-template-columns: 1fr; }
+            .counter-grid { grid-template-columns: repeat(2, 1fr); }
+            .quiz-container { padding: 1.5rem; }
+            section { padding: 4rem 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+
+    <!-- Navigation -->
+    <nav id="main-nav">
+        <div class="nav-logo">
+            <span>🪐</span> Space Explorer
+        </div>
+        <ul class="nav-links">
+            <li><a href="#solar-system">ระบบสุริยะ</a></li>
+            <li><a href="#facts">ความรู้</a></li>
+            <li><a href="#counter">ตัวเลขจักรวาล</a></li>
+            <li><a href="#quiz">แบบทดสอบ</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-badge">
+            <div class="pulse"></div>
+            กำลังสำรวจจักรวาล...
+        </div>
+        <h1>สำรวจ<span class="gradient-text">จักรวาล</span><br>อันกว้างใหญ่</h1>
+        <p>ค้นพบความมหัศจรรย์ของอวกาศ ระบบสุริยะ ดาวเคราะห์ และความลับของจักรวาลที่รอให้คุณสำรวจ</p>
+        <div class="hero-buttons">
+            <a href="#solar-system" class="btn btn-primary" id="btn-explore">🚀 เริ่มสำรวจ</a>
+            <a href="#quiz" class="btn btn-secondary" id="btn-quiz">🧠 ทดสอบความรู้</a>
+        </div>
+        <div class="scroll-indicator">
+            <div class="mouse"><div class="wheel"></div></div>
+        </div>
+    </section>
+
+    <!-- Solar System -->
+    <section id="solar-system">
+        <div class="section-header reveal">
+            <h2>☀️ ระบบสุริยะ</h2>
+            <p>คลิกที่ดาวเคราะห์แต่ละดวงเพื่อเรียนรู้เพิ่มเติม</p>
+        </div>
+        <div class="solar-container reveal" id="solar-canvas"></div>
+    </section>
+
+    <!-- Planet Modal -->
+    <div class="planet-modal" id="planet-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close">✕</button>
+            <div class="modal-planet-icon" id="modal-icon"></div>
+            <h3 id="modal-name"></h3>
+            <div class="planet-type" id="modal-type"></div>
+            <p id="modal-desc"></p>
+            <div class="planet-stats" id="modal-stats"></div>
+        </div>
+    </div>
+
+    <!-- Fun Facts -->
+    <section id="facts">
+        <div class="section-header reveal">
+            <h2>🌟 เรื่องน่ารู้เกี่ยวกับอวกาศ</h2>
+            <p>ความจริงที่น่าทึ่งเกี่ยวกับจักรวาลอันกว้างใหญ่ของเรา</p>
+        </div>
+        <div class="facts-grid" id="facts-grid"></div>
+    </section>
+
+    <!-- Counter Section -->
+    <section id="counter">
+        <div class="section-header reveal">
+            <h2>📊 ตัวเลขของจักรวาล</h2>
+            <p>สถิติที่น่าอัศจรรย์ของห้วงอวกาศ</p>
+        </div>
+        <div class="counter-grid reveal" id="counter-grid"></div>
+    </section>
+
+    <!-- Quiz Section -->
+    <section id="quiz">
+        <div class="section-header reveal">
+            <h2>🧠 ทดสอบความรู้อวกาศ</h2>
+            <p>มาทดสอบกันว่าคุณรู้เรื่องอวกาศมากแค่ไหน!</p>
+        </div>
+        <div class="quiz-container reveal" id="quiz-box"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-brand">🪐 Space Explorer</div>
+        <p>สร้างด้วย ❤️ สำหรับนักสำรวจจักรวาลทุกคน &copy; 2026</p>
+    </footer>
+
+    <script>
+    // ===== STARFIELD BACKGROUND =====
+    (function() {
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        let shootingStars = [];
+        let w, h;
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+
+        function createStars() {
+            stars = [];
+            const count = Math.floor((w * h) / 3000);
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 1.5 + 0.3,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.005 + 0.002,
+                    dir: Math.random() > 0.5 ? 1 : -1
+                });
+            }
+        }
+
+        function spawnShootingStar() {
+            if (Math.random() < 0.008) {
+                shootingStars.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h * 0.5,
+                    len: Math.random() * 80 + 40,
+                    speed: Math.random() * 8 + 6,
+                    alpha: 1
+                });
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, w, h);
+
+            // Stars
+            stars.forEach(s => {
+                s.alpha += s.speed * s.dir;
+                if (s.alpha >= 1 || s.alpha <= 0.1) s.dir *= -1;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                ctx.fill();
+            });
+
+            // Shooting Stars
+            spawnShootingStar();
+            shootingStars.forEach((ss, i) => {
+                ss.x += ss.speed;
+                ss.y += ss.speed * 0.6;
+                ss.alpha -= 0.015;
+
+                if (ss.alpha <= 0) { shootingStars.splice(i, 1); return; }
+
+                ctx.beginPath();
+                ctx.moveTo(ss.x, ss.y);
+                ctx.lineTo(ss.x - ss.len, ss.y - ss.len * 0.6);
+                ctx.strokeStyle = `rgba(167, 139, 250, ${ss.alpha})`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            });
+
+            requestAnimationFrame(draw);
+        }
+
+        resize();
+        createStars();
+        draw();
+        window.addEventListener('resize', () => { resize(); createStars(); });
+    })();
+
+    // ===== NAV SCROLL EFFECT =====
+    window.addEventListener('scroll', () => {
+        document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // ===== SCROLL REVEAL =====
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ===== PLANET DATA =====
+    const planets = [
+        {
+            name: 'ดาวพุธ', nameEn: 'Mercury', type: 'ดาวเคราะห์หิน',
+            color: '#9ca3af', size: 10, orbit: 80, speed: 4.15,
+            desc: 'ดาวเคราะห์ที่อยู่ใกล้ดวงอาทิตย์ที่สุด มีอุณหภูมิกลางวันสูงถึง 430°C แต่กลางคืนลดลงเหลือ -180°C',
+            stats: [
+                { label: 'ระยะห่าง', value: '57.9 ล้าน km' },
+                { label: 'เส้นผ่านศูนย์กลาง', value: '4,879 km' },
+                { label: 'แรงโน้มถ่วง', value: '3.7 m/s²' },
+                { label: 'โคจร', value: '88 วัน' }
+            ]
+        },
+        {
+            name: 'ดาวศุกร์', nameEn: 'Venus', type: 'ดาวเคราะห์หิน',
+            color: '#fbbf24', size: 14, orbit: 120, speed: 1.62,
+            desc: 'ดาวเคราะห์ที่ร้อนที่สุดในระบบสุริยะเพราะมีบรรยากาศหนาแน่น อุณหภูมิพื้นผิวสูงถึง 465°C',
+            stats: [
+                { label: 'ระยะห่าง', value: '108.2 ล้าน km' },
+                { label: 'เส้นผ่านศูนย์กลาง', value: '12,104 km' },
+                { label: 'แรงโน้มถ่วง', value: '8.87 m/s²' },
+                { label: 'โคจร', value: '225 วัน' }
+            ]
+        },
+        {
+            name: 'โลก', nameEn: 'Earth', type: 'ดาวเคราะห์หิน',
+            color: '#3b82f6', size: 15, orbit: 165, speed: 1,
+            desc: 'บ้านของเรา! ดาวเคราะห์เพียงดวงเดียวที่เรารู้ว่ามีสิ่งมีชีวิต มีน้ำในสถานะของเหลวปกคลุม 71%',
+            stats: [
+                { label: 'ระยะห่าง', value: '149.6 ล้าน km' },
+                { label: 'เส้นผ่านศูนย์กลาง', value: '12,742 km' },
+                { label: 'แรงโน้มถ่วง', value: '9.8 m/s²' },
+                { label: 'โคจร', value: '365.25 วัน' }
+            ]
+        },
+        {
+            name: 'ดาวอังคาร', nameEn: 'Mars', type: 'ดาวเคราะห์หิน',
+            color: '#ef4444', size: 12, orbit: 210, speed: 0.53,
+            desc: 'ดาวเคราะห์สีแดง มียอดเขาโอลิมปัส สูงที่สุดในระบบสุริยะ สูงถึง 21.9 km!',
+            stats: [
+                { label: 'ระยะห่าง', value: '227.9 ล้าน km' },
+                { label: 'เส้นผ่านศูนย์กลาง', value: '6,779 km' },
+                { label: 'แรงโน้มถ่วง', value: '3.72 m/s²' },
+                { label: 'โคจร', value: '687 วัน' }
+            ]
+        },
+        {
+            name: 'ดาวพฤหัสบดี', nameEn: 'Jupiter', type: 'ดาวเคราะห์ก๊าซ',
+            color: '#f97316', size: 28, orbit: 280, speed: 0.084,
+            desc: 'ดาวเคราะห์ที่ใหญ่ที่สุด มีจุดแดงใหญ่ซึ่งเป็นพายุที่มีขนาดใหญ่กว่าโลก 2 เท่า!',
+            stats: [
+                { label: 'ระยะห่าง', value: '778.5 ล้าน km' },
+                { label: 'เส้นผ่านศูนย์กลาง', value: '139,820 km' },
+                { label: 'ดวงจันทร์', value: '95 ดวง' },
+                { label: 'โคจร', value: '11.86 ปี' }
+            ]
+        },
+        {
+            name: 'ดาวเสาร์', nameEn: 'Saturn', type: 'ดาวเคราะห์ก๊าซ',
+            color: '#eab308', size: 24, orbit: 340, speed: 0.034,
+            desc: 'มีวงแหวนอันสวยงามที่ทำจากน้ำแข็งและหิน มีความหนาแน่นน้อยกว่าน้ำ!',
+            stats: [
+                { label: 'ระยะห่าง', value: '1,434 ล้าน km' },
+                { label: 'เส้นผ่านศูนย์กลาง', value: '116,460 km' },
+                { label: 'ดวงจันทร์', value: '146 ดวง' },
+                { label: 'โคจร', value: '29.46 ปี' }
+            ]
+        },
+        {
+            name: 'ดาวยูเรนัส', nameEn: 'Uranus', type: 'ดาวเคราะห์น้ำแข็ง',
+            color: '#67e8f9', size: 18, orbit: 390, speed: 0.012,
+            desc: 'ดาวเคราะห์ที่หมุนตะแคงข้าง มีแกนเอียง 98 องศา! อุณหภูมิต่ำสุดถึง -224°C',
+            stats: [
+                { label: 'ระยะห่าง', value: '2,871 ล้าน km' },
+                { label: 'เส้นผ่านศูนย์กลาง', value: '50,724 km' },
+                { label: 'ดวงจันทร์', value: '28 ดวง' },
+                { label: 'โคจร', value: '84 ปี' }
+            ]
+        },
+        {
+            name: 'ดาวเนปจูน', nameEn: 'Neptune', type: 'ดาวเคราะห์น้ำแข็ง',
+            color: '#6366f1', size: 17, orbit: 430, speed: 0.006,
+            desc: 'ดาวเคราะห์ที่ไกลที่สุด มีลมแรงที่สุดในระบบสุริยะ ความเร็วสูงถึง 2,100 km/h!',
+            stats: [
+                { label: 'ระยะห่าง', value: '4,495 ล้าน km' },
+                { label: 'เส้นผ่านศูนย์กลาง', value: '49,244 km' },
+                { label: 'ดวงจันทร์', value: '16 ดวง' },
+                { label: 'โคจร', value: '164.8 ปี' }
+            ]
+        }
+    ];
+
+    // ===== BUILD SOLAR SYSTEM =====
+    (function() {
+        const container = document.getElementById('solar-canvas');
+        const size = Math.min(container.clientWidth, 900);
+        container.style.height = size + 'px';
+
+        // Sun
+        const sun = document.createElement('div');
+        sun.className = 'sun-center';
+        sun.title = 'ดวงอาทิตย์';
+        sun.addEventListener('click', () => showPlanetModal({
+            name: 'ดวงอาทิตย์', nameEn: 'The Sun', type: 'ดาวฤกษ์',
+            color: '#f59e0b',
+            desc: 'ดาวฤกษ์ศูนย์กลางของระบบสุริยะ มีมวลคิดเป็น 99.86% ของมวลทั้งหมดในระบบสุริยะ อุณหภูมิแกนกลางสูงถึง 15 ล้านองศาเซลเซียส!',
+            stats: [
+                { label: 'เส้นผ่านศูนย์กลาง', value: '1,391,000 km' },
+                { label: 'อุณหภูมิผิว', value: '5,500°C' },
+                { label: 'อายุ', value: '4.6 พันล้านปี' },
+                { label: 'ประเภท', value: 'G2V' }
+            ]
+        }));
+        container.appendChild(sun);
+
+        // Planets
+        let angles = planets.map(() => Math.random() * Math.PI * 2);
+        const center = size / 2;
+        const scale = size / 900;
+
+        planets.forEach((p, i) => {
+            // Orbit ring
+            const orbitEl = document.createElement('div');
+            const orbitSize = p.orbit * 2 * scale;
+            orbitEl.className = 'orbit';
+            orbitEl.style.width = orbitSize + 'px';
+            orbitEl.style.height = orbitSize + 'px';
+            container.appendChild(orbitEl);
+
+            // Planet
+            const planetEl = document.createElement('div');
+            planetEl.className = 'planet';
+            const pSize = p.size * scale;
+            planetEl.style.width = pSize + 'px';
+            planetEl.style.height = pSize + 'px';
+            planetEl.style.background = `radial-gradient(circle at 35% 35%, ${p.color}cc, ${p.color}66)`;
+            planetEl.style.boxShadow = `0 0 ${pSize}px ${p.color}44`;
+
+            // Saturn ring
+            if (p.nameEn === 'Saturn') {
+                planetEl.style.boxShadow = `0 0 ${pSize}px ${p.color}44`;
+                const ring = document.createElement('div');
+                ring.style.cssText = `position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotateX(75deg);
+                    width:${pSize * 2}px;height:${pSize * 2}px;border:2px solid ${p.color}88;border-radius:50%;pointer-events:none;`;
+                planetEl.appendChild(ring);
+            }
+
+            const label = document.createElement('div');
+            label.className = 'planet-label';
+            label.textContent = p.name;
+            planetEl.appendChild(label);
+
+            planetEl.addEventListener('click', () => showPlanetModal(p));
+            container.appendChild(planetEl);
+
+            // Animate orbit
+            function animateOrbit() {
+                angles[i] += p.speed * 0.002;
+                const x = center + Math.cos(angles[i]) * p.orbit * scale - pSize / 2;
+                const y = center + Math.sin(angles[i]) * p.orbit * scale - pSize / 2;
+                planetEl.style.left = x + 'px';
+                planetEl.style.top = y + 'px';
+                requestAnimationFrame(animateOrbit);
+            }
+            animateOrbit();
+        });
+    })();
+
+    // ===== PLANET MODAL =====
+    function showPlanetModal(p) {
+        const modal = document.getElementById('planet-modal');
+        document.getElementById('modal-icon').style.background = `radial-gradient(circle at 35% 35%, ${p.color}cc, ${p.color}66)`;
+        document.getElementById('modal-icon').style.boxShadow = `0 0 40px ${p.color}44`;
+        document.getElementById('modal-name').textContent = p.name;
+        document.getElementById('modal-type').textContent = `${p.type} • ${p.nameEn}`;
+        document.getElementById('modal-desc').textContent = p.desc;
+
+        const statsEl = document.getElementById('modal-stats');
+        statsEl.innerHTML = p.stats.map(s =>
+            `<div class="stat-item"><div class="stat-value">${s.value}</div><div class="stat-label">${s.label}</div></div>`
+        ).join('');
+
+        modal.classList.add('active');
+    }
+
+    document.getElementById('modal-close').addEventListener('click', () => {
+        document.getElementById('planet-modal').classList.remove('active');
+    });
+    document.getElementById('planet-modal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) e.currentTarget.classList.remove('active');
+    });
+
+    // ===== FUN FACTS =====
+    const facts = [
+        { icon: '🌌', title: 'กาแล็กซีทางช้างเผือก', text: 'กาแล็กซีของเรามีดาวฤกษ์ประมาณ 100,000-400,000 ล้านดวง และกว้างประมาณ 100,000 ปีแสง!' },
+        { icon: '🕳️', title: 'หลุมดำ', text: 'หลุมดำมีแรงโน้มถ่วงมากจนแม้แต่แสงก็หนีไม่พ้น! หลุมดำที่ใหญ่ที่สุดมีมวลมากกว่าดวงอาทิตย์ 40,000 ล้านเท่า' },
+        { icon: '🧑‍🚀', title: 'มนุษย์บนดวงจันทร์', text: 'นีล อาร์มสตรอง เป็นมนุษย์คนแรกที่เหยียบดวงจันทร์ เมื่อวันที่ 20 กรกฎาคม 1969 ในภารกิจ Apollo 11' },
+        { icon: '💫', title: 'ดาวนิวตรอน', text: 'ดาวนิวตรอนมีความหนาแน่นมากจน 1 ช้อนชามีน้ำหนักถึง 6,000 ล้านตัน! เท่ากับภูเขาเอเวอเรสต์ทั้งลูก' },
+        { icon: '🌙', title: 'ดวงจันทร์กำลังหนีจากโลก', text: 'ดวงจันทร์เคลื่อนห่างจากโลกออกไปปีละ 3.8 เซนติเมตร เพราะแรงน้ำขึ้นน้ำลง' },
+        { icon: '☄️', title: 'อวกาศเงียบสนิท', text: 'ในอวกาศไม่มีเสียง เพราะไม่มีอากาศหรือตัวกลางในการส่งผ่านคลื่นเสียง ทุกอย่างเงียบสนิท!' }
+    ];
+
+    document.getElementById('facts-grid').innerHTML = facts.map((f, i) =>
+        `<div class="fact-card reveal" style="transition-delay:${i * 0.1}s">
+            <div class="fact-icon">${f.icon}</div>
+            <h3>${f.title}</h3>
+            <p>${f.text}</p>
+        </div>`
+    ).join('');
+
+    // Re-observe new elements
+    document.querySelectorAll('.fact-card.reveal').forEach(el => observer.observe(el));
+
+    // ===== COUNTER SECTION =====
+    const counters = [
+        { icon: '⭐', value: 200000000000, label: 'ดาวฤกษ์ในทางช้างเผือก', display: '200+ พันล้าน' },
+        { icon: '🪐', value: 5600, label: 'ดาวเคราะห์นอกระบบที่ค้นพบ', display: '5,600+' },
+        { icon: '🌍', value: 8, label: 'ดาวเคราะห์ในระบบสุริยะ', display: '8' },
+        { icon: '🛸', value: 13800000000, label: 'อายุจักรวาล (ปี)', display: '13.8 พันล้าน' }
+    ];
+
+    document.getElementById('counter-grid').innerHTML = counters.map(c =>
+        `<div class="counter-item">
+            <div class="icon">${c.icon}</div>
+            <div class="counter-value" data-target="${c.display}">${c.display}</div>
+            <div class="counter-label">${c.label}</div>
+        </div>`
+    ).join('');
+
+    // ===== QUIZ =====
+    const quizData = [
+        { q: 'ดาวเคราะห์ดวงใดใหญ่ที่สุดในระบบสุริยะ?', opts: ['ดาวเสาร์', 'ดาวพฤหัสบดี', 'ดาวเนปจูน', 'ดาวยูเรนัส'], ans: 1 },
+        { q: 'ดาวเคราะห์ดวงใดมีวงแหวนที่โดดเด่นที่สุด?', opts: ['ดาวพฤหัสบดี', 'ดาวยูเรนัส', 'ดาวเสาร์', 'ดาวเนปจูน'], ans: 2 },
+        { q: 'แสงจากดวงอาทิตย์ใช้เวลานานเท่าไรจึงจะถึงโลก?', opts: ['1 วินาที', '8 นาที', '1 ชั่วโมง', '24 ชั่วโมง'], ans: 1 },
+        { q: 'ดาวเคราะห์ดวงใดร้อนที่สุดในระบบสุริยะ?', opts: ['ดาวพุธ', 'ดาวศุกร์', 'ดาวอังคาร', 'ดาวพฤหัสบดี'], ans: 1 },
+        { q: 'ภูเขาที่สูงที่สุดในระบบสุริยะอยู่บนดาวดวงใด?', opts: ['โลก', 'ดาวศุกร์', 'ดาวอังคาร', 'ดาวพุธ'], ans: 2 }
+    ];
+
+    let currentQ = 0, score = 0, answered = false;
+
+    function renderQuiz() {
+        const box = document.getElementById('quiz-box');
+        if (currentQ >= quizData.length) {
+            const pct = Math.round((score / quizData.length) * 100);
+            let msg = pct >= 80 ? '🎉 เยี่ยมมาก! คุณเป็นนักดาราศาสตร์ตัวจริง!' : pct >= 50 ? '👍 ดีมาก! ลองศึกษาเพิ่มเติมนะ!' : '📚 ลองอ่านข้อมูลข้างบนแล้วทดสอบอีกครั้ง!';
+            box.innerHTML = `
+                <div class="quiz-result">
+                    <div class="score-circle">
+                        <div class="score-value">${score}/${quizData.length}</div>
+                        <div class="score-label">คะแนน</div>
+                    </div>
+                    <h3>${msg}</h3>
+                    <button class="btn btn-primary quiz-next-btn" onclick="currentQ=0;score=0;renderQuiz();">🔄 เล่นใหม่</button>
+                </div>`;
+            return;
+        }
+
+        const q = quizData[currentQ];
+        answered = false;
+
+        box.innerHTML = `
+            <div class="quiz-progress">${quizData.map((_, i) =>
+                `<div class="dot ${i < currentQ ? 'done' : ''} ${i === currentQ ? 'active' : ''}"></div>`
+            ).join('')}</div>
+            <div class="quiz-question">❓ ${q.q}</div>
+            <div class="quiz-options">${q.opts.map((o, i) =>
+                `<button class="quiz-option" id="opt-${i}" onclick="checkAnswer(${i})">${o}</button>`
+            ).join('')}</div>`;
+    }
+
+    function checkAnswer(idx) {
+        if (answered) return;
+        answered = true;
+        const q = quizData[currentQ];
+        const options = document.querySelectorAll('.quiz-option');
+
+        options.forEach((o, i) => {
+            o.classList.add('disabled');
+            if (i === q.ans) o.classList.add('correct');
+            if (i === idx && idx !== q.ans) o.classList.add('wrong');
+        });
+
+        if (idx === q.ans) score++;
+
+        setTimeout(() => { currentQ++; renderQuiz(); }, 1200);
+    }
+
+    renderQuiz();
+    </script>
+</body>
+</html>
